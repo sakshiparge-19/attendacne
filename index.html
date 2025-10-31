@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Attendance System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f2f4f8;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+  background-color: #4a90e2;
+  color: white;
+  text-align: center;
+  padding: 15px 0;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+    main {
+      max-width: 700px;
+      background-color: white;
+      margin: 40px auto;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      padding: 20px;
+    }
+    .add-section {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    input[type="text"] {
+      width: 70%;
+      padding: 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      padding: 10px 20px;
+      background-color: #4a90e2;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #357ABD;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+    }
+    th {
+      background-color: #f0f0f0;
+    }
+    .status {
+      font-weight: bold;
+    }
+    .present {
+      color: green;
+    }
+    .absent {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <header>Attendance System</header>
+  <main>
+    <div class="add-section">
+      <input type="text" id="studentName" placeholder="Enter student name" />
+      <button onclick="addStudent()">Add Student</button>
+    </div>
+
+    <table id="attendanceTable">
+      <thead>
+        <tr>
+          <th>Roll No</th>
+          <th>Student Name</th>
+          <th>Status</th>
+          <th>Mark Attendance</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <div style="margin-top:20px; text-align:center;">
+      <button onclick="showSummary()">Show Summary</button>
+    </div>
+
+    <div id="summary" style="margin-top:20px; text-align:center; font-weight:bold;"></div>
+  </main>
+
+  <script>
+    let students = JSON.parse(localStorage.getItem("students")) || [];
+
+    function renderTable() {
+      const tbody = document.querySelector("#attendanceTable tbody");
+      tbody.innerHTML = "";
+      students.forEach((student, index) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${index + 1}</td>
+          <td>${student.name}</td>
+          <td class="status ${student.status.toLowerCase()}">${student.status}</td>
+          <td>
+            <button onclick="markAttendance(${index}, 'Present')">Present</button>
+            <button onclick="markAttendance(${index}, 'Absent')">Absent</button>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+      localStorage.setItem("students", JSON.stringify(students));
+    }
+
+    function addStudent() {
+      const name = document.getElementById("studentName").value.trim();
+      if (name === "") {
+        alert("Please enter a name!");
+        return;
+      }
+      students.push({ name, status: "Not Marked" });
+      document.getElementById("studentName").value = "";
+      renderTable();
+    }
+
+    function markAttendance(index, status) {
+      students[index].status = status;
+      renderTable();
+    }
+
+    function showSummary() {
+      const present = students.filter(s => s.status === "Present").length;
+      const absent = students.filter(s => s.status === "Absent").length;
+      const total = students.length;
+      document.getElementById("summary").textContent = 
+        `Total: ${total} | Present: ${present} | Absent: ${absent}`;
+    }
+
+    renderTable();
+  </script>
+</body>
+</html>
